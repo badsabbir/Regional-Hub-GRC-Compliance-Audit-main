@@ -1,0 +1,21 @@
+=====================================================================
+          AAA / RADIUS SERVER ATTRIBUTES REFERENCE FILE
+=====================================================================
+
+Server Type:       AAA (RADIUS) Server
+IP Address:        192.168.100.4
+Auth Port:         1645
+Shared Secret:     Cisco123
+
+---------------------------------------------------------------------
+Network Configuration Clients Mapping:
+---------------------------------------------------------------------
+Client Name:       Core-Switch
+Client IP:         192.168.100.1 (or VLAN 100/200 interface context)
+Secret Key:        Cisco123
+
+---------------------------------------------------------------------
+Local Fallback User Datastore Map (Alternative Authenticator):
+---------------------------------------------------------------------
+Username:          vpnuser
+Password/Hash:     WnytkQigsU8pQH3h (Encrypted)

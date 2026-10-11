@@ -1,0 +1,194 @@
+version 16.3.2
+no service timestamps log datetime msec
+no service timestamps debug datetime msec
+no service password-encryption
+!
+hostname Core-Switch
+!
+ip dhcp excluded-address 192.168.10.1
+ip dhcp excluded-address 192.168.20.1
+ip dhcp excluded-address 192.168.30.1
+ip dhcp excluded-address 192.168.40.1
+ip dhcp excluded-address 192.168.50.1
+ip dhcp excluded-address 192.168.60.1
+ip dhcp excluded-address 192.168.10.1 192.168.10.10
+!
+ip dhcp pool SupportA_Pool
+ network 192.168.10.0 255.255.255.0
+ default-router 192.168.10.1
+ dns-server 192.168.100.10
+ip dhcp pool SupportB_Pool
+ network 192.168.20.0 255.255.255.0
+ default-router 192.168.20.1
+ dns-server 192.168.100.10
+ip dhcp pool VLAN30_Pool
+ network 192.168.30.0 255.255.255.0
+ default-router 192.168.30.1
+ dns-server 192.168.100.10
+ip dhcp pool VLAN40_Pool
+ network 192.168.40.0 255.255.255.0
+ default-router 192.168.40.1
+ dns-server 192.168.100.10
+ip dhcp pool VLAN50_Pool
+ network 192.168.50.0 255.255.255.0
+ default-router 192.168.50.1
+ dns-server 192.168.100.10
+ip dhcp pool VLAN60_Pool
+ network 192.168.60.0 255.255.255.0
+ default-router 192.168.60.1
+ dns-server 192.168.100.10
+!
+aaa new-model
+!
+aaa authentication login default group radius local 
+!
+aaa accounting exec default start-stop group radius
+!
+ip routing
+!
+spanning-tree mode pvst
+!
+interface GigabitEthernet1/0/1
+ switchport mode trunk
+!
+interface GigabitEthernet1/0/2
+ switchport mode trunk
+!
+interface GigabitEthernet1/0/3
+ switchport mode trunk
+!
+interface GigabitEthernet1/0/4
+ switchport mode trunk
+!
+interface GigabitEthernet1/0/5
+ switchport mode trunk
+!
+interface GigabitEthernet1/0/6
+ switchport mode trunk
+!
+interface GigabitEthernet1/0/8
+ switchport access vlan 100
+ switchport mode access
+!
+interface GigabitEthernet1/0/9
+ switchport access vlan 200
+ switchport mode access
+!
+interface GigabitEthernet1/0/10
+ switchport access vlan 100
+ switchport mode access
+!
+interface GigabitEthernet1/0/11
+ no switchport
+ ip address 10.0.8.2 255.255.255.252
+ duplex auto
+ speed auto
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+interface Vlan10
+ ip address 192.168.10.1 255.255.255.0
+ ip helper-address 192.168.100.3
+!
+interface Vlan20
+ ip address 192.168.20.1 255.255.255.0
+ ip helper-address 192.168.100.3
+!
+interface Vlan30
+ ip address 192.168.30.1 255.255.255.0
+ ip helper-address 192.168.100.3
+!
+interface Vlan40
+ ip address 192.168.40.1 255.255.255.0
+ ip helper-address 192.168.100.3
+!
+interface Vlan50
+ ip address 192.168.50.1 255.255.255.0
+ ip helper-address 192.168.100.3
+!
+interface Vlan60
+ ip address 192.168.60.1 255.255.255.0
+ ip helper-address 192.168.100.3
+!
+interface Vlan100
+ ip address 192.168.100.1 255.255.255.0
+!
+interface Vlan200
+ ip address 192.168.200.1 255.255.255.0
+!
+ip classless
+ip route 0.0.0.0 0.0.0.0 10.0.8.1 
+ip route 0.0.0.0 0.0.0.0 10.0.8.5 
+!
+ip access-list extended ACL-SUPPORT1-IN
+ permit udp 192.168.10.0 0.0.0.255 host 192.168.100.3 eq domain
+ permit udp 192.168.10.0 0.0.0.255 host 192.168.100.3 eq bootps
+ permit tcp 192.168.10.0 0.0.0.255 host 192.168.100.2 eq www
+ permit tcp 192.168.10.0 0.0.0.255 host 192.168.100.2 eq 443
+ permit tcp 192.168.10.0 0.0.0.255 host 192.168.100.2 eq ftp
+ permit tcp 192.168.10.0 0.0.0.255 host 192.168.100.2 eq 20
+ deny ip 192.168.10.0 0.0.0.255 192.168.0.0 0.0.255.255
+ permit ip 192.168.10.0 0.0.0.255 any
+!
+ip access-list extended ACL-SUPPORT2-IN
+ permit udp 192.168.20.0 0.0.0.255 host 192.168.100.3 eq domain
+ permit udp 192.168.20.0 0.0.0.255 host 192.168.100.3 eq bootps
+ permit tcp 192.168.20.0 0.0.0.255 host 192.168.100.2 eq www
+ permit tcp 192.168.20.0 0.0.0.255 host 192.168.100.2 eq 443
+ permit tcp 192.168.20.0 0.0.0.255 host 192.168.100.2 eq ftp
+ permit tcp 192.168.20.0 0.0.0.255 host 192.168.100.2 eq 20
+ deny ip 192.168.20.0 0.0.0.255 192.168.0.0 0.0.255.255
+ permit ip 192.168.20.0 0.0.0.255 any
+!
+ip access-list extended ACL-PRODUCTION-IN
+ permit udp 192.168.30.0 0.0.0.255 host 192.168.100.3 eq domain
+ permit udp 192.168.30.0 0.0.0.255 host 192.168.100.3 eq bootps
+ permit tcp 192.168.30.0 0.0.0.255 host 192.168.100.2 eq www
+ permit tcp 192.168.30.0 0.0.0.255 host 192.168.100.2 eq 443
+ permit tcp 192.168.30.0 0.0.0.255 host 192.168.100.2 eq ftp
+ permit tcp 192.168.30.0 0.0.0.255 host 192.168.100.2 eq 20
+ deny ip 192.168.30.0 0.0.0.255 192.168.0.0 0.0.255.255
+ permit ip 192.168.30.0 0.0.0.255 any
+!
+ip access-list extended ACL-MANAGEMENT-IN
+ permit udp 192.168.40.0 0.0.0.255 host 192.168.100.3 eq domain
+ permit udp 192.168.40.0 0.0.0.255 host 192.168.100.3 eq bootps
+ permit tcp 192.168.40.0 0.0.0.255 host 192.168.100.2 eq www
+ permit tcp 192.168.40.0 0.0.0.255 host 192.168.100.2 eq 443
+ permit tcp 192.168.40.0 0.0.0.255 host 192.168.100.2 eq ftp
+ permit tcp 192.168.40.0 0.0.0.255 host 192.168.100.2 eq 20
+ deny ip 192.168.40.0 0.0.0.255 192.168.0.0 0.0.255.255
+ permit ip 192.168.40.0 0.0.0.255 any
+!
+ip access-list extended ACL-STUDY-IN
+ permit udp 192.168.60.0 0.0.0.255 host 192.168.100.3 eq domain
+ permit udp 192.168.60.0 0.0.0.255 host 192.168.100.3 eq bootps
+ permit tcp 192.168.60.0 0.0.0.255 host 192.168.100.2 eq www
+ permit tcp 192.168.60.0 0.0.0.255 host 192.168.100.2 eq 443
+ permit tcp 192.168.60.0 0.0.0.255 host 192.168.100.2 eq ftp
+ permit tcp 192.168.60.0 0.0.0.255 host 192.168.100.2 eq 20
+ deny ip 192.168.60.0 0.0.0.255 192.168.0.0 0.0.255.255
+ permit ip 192.168.60.0 0.0.0.255 any
+!
+ip access-list extended ACL-IT-IN
+ permit udp 192.168.50.0 0.0.0.255 host 192.168.100.3 eq domain
+ permit udp 192.168.50.0 0.0.0.255 host 192.168.100.3 eq bootps
+ permit tcp 192.168.50.0 0.0.0.255 host 192.168.100.2 eq www
+ permit tcp 192.168.50.0 0.0.0.255 host 192.168.100.2 eq 443
+ permit tcp 192.168.50.0 0.0.0.255 host 192.168.100.2 eq ftp
+ permit tcp 192.168.50.0 0.0.0.255 host 192.168.100.2 eq 20
+ deny ip 192.168.50.0 0.0.0.255 192.168.0.0 0.0.255.255
+ permit ip 192.168.50.0 0.0.0.255 any
+!
+radius server MY_RADIUS_SERVER
+ address ipv4 192.168.100.4 auth-port 1645
+ key Cisco123
+radius server 192.168.100.4
+ address ipv4 192.168.100.4 auth-port 1645
+ key Cisco123
+!
+line con 0
+line vty 0 4
+end

@@ -1,0 +1,76 @@
+ASA Version 9.6(1)
+!
+hostname ciscoasa
+names
+!
+interface GigabitEthernet1/1
+ nameif outside
+ security-level 0
+ ip address 10.0.8.1 255.255.255.252
+!
+interface GigabitEthernet1/2
+ nameif inside
+ security-level 100
+ ip address 10.0.8.5 255.255.255.252
+!
+interface GigabitEthernet1/3
+ shutdown
+!
+interface GigabitEthernet1/4
+ shutdown
+!
+interface GigabitEthernet1/5
+ shutdown
+!
+interface GigabitEthernet1/6
+ shutdown
+!
+interface GigabitEthernet1/7
+ shutdown
+!
+interface GigabitEthernet1/8
+ shutdown
+!
+interface Management1/1
+ management-only
+ shutdown
+!
+webvpn
+ enable outside
+!
+route outside 0.0.0.0 0.0.0.0 192.168.100.1 1
+route inside 192.168.0.0 255.255.0.0 10.0.8.2 1
+route inside 192.168.100.0 255.255.255.0 10.0.8.2 1
+!
+access-list ALLOW_INTERNAL extended permit ip 192.168.100.0 255.255.255.0 any
+access-list ALLOW_ALL extended permit ip 192.168.100.0 255.255.255.0 any
+!
+access-group ALLOW_ALL in interface inside
+!
+group-policy VPN_POLICY internal
+group-policy VPN_POLICY attributes
+ vpn-tunnel-protocol ssl-clientless
+username vpnuser password WnytkQigsU8pQH3h encrypted
+!
+class-map inspection_default
+ match default-inspection-traffic
+!
+policy-map type inspect dns preset_dns_map
+ parameters
+  message-length maximum 512
+policy-map global_policy
+ class inspection_default
+  inspect dns preset_dns_map
+  inspect ftp 
+  inspect icmp 
+  inspect tftp 
+!
+service-policy global_policy global
+!
+telnet timeout 5
+ssh timeout 5
+!
+tunnel-group RemoteAccess type remote-access
+tunnel-group RemoteAccess general-attributes
+ default-group-policy VPN_POLICY
+end

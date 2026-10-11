@@ -1,0 +1,12 @@
+hostname Switch-Study
+!
+spanning-tree mode pvst
+!
+interface range FastEthernet0/1 - 9, FastEthernet0/11 - 24
+ switchport access vlan 60
+ switchport mode access
+!
+interface FastEthernet0/10
+ switchport mode trunk
+!
+end
